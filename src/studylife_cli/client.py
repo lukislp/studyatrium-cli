@@ -1,7 +1,7 @@
 """Typed HTTP client for the StudyAtrium REST API, scoped to what
 ApiKeyScopes.PubliclyGrantable actually allows a third-party client to do.
 
-No internal-CA-trust handling here (unlike studylife-mcp's client.py) - this talks to the
+No internal-CA-trust handling here (unlike studyatrium-mcp's client.py) - this talks to the
 instance's public-facing HTTPS endpoint, the same one a browser would use, so plain httpx
 default TLS verification is enough.
 """
