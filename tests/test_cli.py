@@ -314,3 +314,21 @@ def test_report_command_rejects_invalid_period(monkeypatch) -> None:
     )
     result = runner.invoke(cli.app, ["report", "--period", "year"])
     assert result.exit_code == 1
+
+
+def test_version_reads_the_studyatrium_cli_distribution(monkeypatch) -> None:
+    """--version must look up the PyPI distribution name (studyatrium-cli), not the import
+    package or the old distribution name - a mismatch prints "unknown" on every install."""
+    import importlib.metadata
+
+    requested: list[str] = []
+
+    def fake_version(name: str) -> str:
+        requested.append(name)
+        return "9.9.9"
+
+    monkeypatch.setattr(importlib.metadata, "version", fake_version)
+    result = runner.invoke(cli.app, ["--version"])
+    assert result.exit_code == 0
+    assert requested == ["studyatrium-cli"]
+    assert "9.9.9" in result.output

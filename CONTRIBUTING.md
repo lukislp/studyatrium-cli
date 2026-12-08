@@ -55,8 +55,9 @@ uv run python fuzz/fuzz_models_and_callback.py -max_total_time=30 -rss_limit_mb=
 ## Releases
 
 Merging a `feat:` or `fix:` to `main` cuts a release and publishes the built distributions to PyPI
-via trusted publishing. Users install with `pip install studylife-cli` or
-`pipx install studylife-cli`.
+via trusted publishing. Users install with `pip install studyatrium-cli` or
+`pipx install studyatrium-cli` (formerly published as `studylife-cli`; the old name keeps working
+and installs this package).
 
 ## Security issues
 
