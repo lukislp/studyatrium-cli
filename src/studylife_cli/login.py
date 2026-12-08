@@ -1,11 +1,11 @@
 """Browser-based login (`studylife login`).
 
-Ported from studylife-mcp's own login.py (same repo family, see that file for the original
+Ported from studyatrium-mcp's own login.py (same repo family, see that file for the original
 identity-contract-v1 §2 round trip this generalizes), with two real differences:
 
 1. Talks to the GENERIC dynamic-client flow (`/connect/client/{client_id}`, `POST
    /api/auth/connect`/`/api/auth/assertion-exchange`) instead of the hardcoded "mcp" audience -
-   piggybacking on "mcp" would rotate studylife-mcp's own shared key slot out from under it.
+   piggybacking on "mcp" would rotate studyatrium-mcp's own shared key slot out from under it.
 2. Binds one of a small FIXED set of candidate loopback ports instead of an OS-assigned random
    one. The generic flow validates redirect_uri by EXACT match against the client's own
    registered AllowedRedirectUris (stricter than the old audiences' blanket https-or-loopback

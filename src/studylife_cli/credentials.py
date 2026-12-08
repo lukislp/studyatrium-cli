@@ -1,11 +1,11 @@
 """Local credential storage for `studylife login`.
 
 Deliberately plaintext, like every other satellite's own key store in this ecosystem
-(studylife-developers' KeyStore, studylife-mcp's .env) - the key this file holds is already
+(studylife-developers' KeyStore, studyatrium-mcp's .env) - the key this file holds is already
 narrowly scoped by ApiKeyScopes.PubliclyGrantable server-side (no settings writes, no admin
 actions possible even if this file leaked), not a master credential.
 
-Uses a global config directory rather than a per-directory .env (unlike studylife-mcp, which
+Uses a global config directory rather than a per-directory .env (unlike studyatrium-mcp, which
 always runs from one project checkout) - a CLI is invoked from anywhere, so `studylife notes list`
 needs to find the same credential regardless of the current working directory.
 """
