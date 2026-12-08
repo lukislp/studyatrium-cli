@@ -1,5 +1,5 @@
 [project]
-name = "studylife-cli"
+name = "studyatrium-cli"
 dynamic = ["version"]
 description = "Command-line client for StudyAtrium (self-hosted study organizer) - notes, sessions, course goals, and webhooks from your terminal."
 readme = "README.md"
@@ -13,8 +13,15 @@ dependencies = [
     "textual>=0.85",
 ]
 
+[project.urls]
+Homepage = "https://github.com/lukislp/studyatrium-cli"
+Repository = "https://github.com/lukislp/studyatrium-cli"
+Issues = "https://github.com/lukislp/studyatrium-cli/issues"
+Changelog = "https://github.com/lukislp/studyatrium-cli/releases"
+
 [project.scripts]
 studylife = "studylife_cli.cli:app"
+studyatrium = "studylife_cli.cli:app"
 
 [tool.uv]
 dev-dependencies = [

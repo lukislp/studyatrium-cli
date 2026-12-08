@@ -14,14 +14,17 @@ time reports and exports, or watch a live dashboard - scripts and shells welcome
 ## Install
 
 ```bash
-pip install studylife-cli
+pip install studyatrium-cli
 ```
 
-(or `pipx install studylife-cli` to keep it in its own isolated environment)
+(or `pipx install studyatrium-cli` to keep it in its own isolated environment)
+
+Formerly published as `studylife-cli`; the old name keeps working and installs this package.
+The command is still `studylife`, with `studyatrium` as an alias.
 
 ## Register the CLI on your instance
 
-`studylife-cli` connects to your StudyAtrium instance through the same add-on mechanism any
+The CLI connects to your StudyAtrium instance through the same add-on mechanism any
 third-party integration uses - there is no special-cased server support to set up. Register it
 once via your own [studylife-developers](https://github.com/lukislp/studylife-developers) portal:
 

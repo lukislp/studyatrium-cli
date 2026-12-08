@@ -83,7 +83,7 @@ def _print_version_and_exit(value: bool) -> None:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
-        console.print(version("studylife-cli"))
+        console.print(version("studyatrium-cli"))
     except PackageNotFoundError:
         # Editable/uninstalled checkout (e.g. `uv run` before a build has ever run) - hatch-vcs
         # only writes package metadata as part of a real build/install, not on a bare source tree.

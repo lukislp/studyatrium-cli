@@ -436,7 +436,7 @@ wheels = [
 ]
 
 [[package]]
-name = "studylife-cli"
+name = "studyatrium-cli"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
