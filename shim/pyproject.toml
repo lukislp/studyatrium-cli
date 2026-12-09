@@ -1,0 +1,27 @@
+# Transition package for the old PyPI name. studylife-cli now ships as studyatrium-cli; this
+# metadata-only release keeps `pip install studylife-cli` working by depending on the new
+# distribution. Published once by .github/workflows/publish-shim.yml, then the project is archived.
+[project]
+name = "studylife-cli"
+version = "1.10.0"
+description = "Renamed to studyatrium-cli - this package only installs studyatrium-cli."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["studyatrium-cli==1.10.0"]
+classifiers = [
+    "Development Status :: 7 - Inactive",
+]
+
+[project.urls]
+Homepage = "https://github.com/lukislp/studyatrium-cli"
+Repository = "https://github.com/lukislp/studyatrium-cli"
+Issues = "https://github.com/lukislp/studyatrium-cli/issues"
+Changelog = "https://github.com/lukislp/studyatrium-cli/releases"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# No code: the wheel carries metadata (and the dependency) only.
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
