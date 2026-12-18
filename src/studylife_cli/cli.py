@@ -15,7 +15,7 @@ from rich.table import Table
 from studylife_cli.client import ApiError, StudyLifeClient
 from studylife_cli.credentials import Credentials, clear_credentials, load_credentials
 from studylife_cli.login import DEFAULT_CLIENT_ID, LoginError, login_and_save
-from studylife_cli.models import CourseGoal, Note, Session
+from studylife_cli.models import Course, CourseGoal, Note, Session
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 notes_app = typer.Typer(no_args_is_help=True, help="Manage notes.")
@@ -74,7 +74,7 @@ def _use_json(ctx: typer.Context, local: bool) -> bool:
 NOTE_TABLE_COLUMNS = ["id", "title", "course_id", "updated_at"]
 SESSION_TABLE_COLUMNS = ["id", "course_name", "start_time", "end_time", "topic", "is_completed"]
 COURSE_GOAL_TABLE_COLUMNS = ["course_id", "course_name", "target_date", "grade", "tag"]
-COURSE_TABLE_COLUMNS = ["id", "name", "code", "semester", "ects"]
+COURSE_TABLE_COLUMNS = ["id", "name", "code", "semester", "ects", "archived"]
 
 
 def _print_version_and_exit(value: bool) -> None:
@@ -620,13 +620,22 @@ def tui() -> None:
 # -- Courses / study programs --------------------------------------------------------
 
 
+def _course_row(course: Course) -> dict[str, object]:
+    """The course as a row; `archived` is a table-only marker (blank for active courses), the
+    full `archived_at` timestamp is in every row for --json."""
+    row: dict[str, object] = course.model_dump(mode="json")
+    row["archived"] = "archived" if course.archived_at is not None else None
+    return row
+
+
 @courses_app.command("list")
 def courses_list(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
-    """List courses in the active study program."""
+    """List courses in the active study program. Archived courses stay listed (marked
+    "archived" in the table, `archived_at` in --json) but take no new sessions or notes."""
     courses = _run(ctx, lambda c: c.list_courses())
     _print(
         _use_json(ctx, as_json),
-        [c.model_dump(mode="json") for c in courses],
+        [_course_row(c) for c in courses],
         "Courses",
         columns=COURSE_TABLE_COLUMNS,
     )
@@ -634,15 +643,15 @@ def courses_list(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
 
 @programs_app.command("list")
 def programs_list(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
-    """List study programs (built-in and custom)."""
+    """List study programs."""
     programs = _run(ctx, lambda c: c.list_study_programs())
     _print(_use_json(ctx, as_json), [p.model_dump(mode="json") for p in programs], "Study programs")
 
 
 @programs_app.command("get")
 def programs_get(ctx: typer.Context, program_id: int, as_json: bool = JSON_OPTION) -> None:
-    """Get a custom study program's detail (course groups/ECTS quotas). Only applies to custom
-    programs - the built-in program has no id and no detail endpoint."""
+    """Get a study program's detail (course groups/ECTS quotas) by id. Every program has an id
+    since server 5.0.0, including the former built-in one."""
     program = _run(ctx, lambda c: c.get_study_program(program_id))
     _print(_use_json(ctx, as_json), [program.model_dump(mode="json")], "Study program")
 
