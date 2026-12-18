@@ -28,6 +28,9 @@ class Course(StudyLifeModel):
     topics: list[str] = []
     ects: int = 5
     group: str | None = None
+    # Server 5.0.0: an archived course stays readable but takes no new sessions/notes/goals.
+    # Older servers never send it.
+    archived_at: datetime | None = None
 
 
 class Note(StudyLifeModel):
@@ -87,8 +90,12 @@ class TimerState(StudyLifeModel):
 
 
 class StudyProgramSummary(StudyLifeModel):
+    # Every programme has a numeric id since server 5.0.0 (the former built-in programme is a
+    # normal one); `id` stays optional and `is_built_in` required-but-ignored only so payloads
+    # of servers before 5.0.0 still parse.
     id: int | None = None
     name: str
+    # Deprecated: always false since server 5.0.0. Kept so older servers still validate.
     is_built_in: bool
     is_completed: bool
 
@@ -102,6 +109,7 @@ class StudyProgramDetail(StudyLifeModel):
 class MetricsProgram(StudyLifeModel):
     id: int | None = None
     name: str
+    # Deprecated: always false since server 5.0.0. Kept so older servers still validate.
     is_built_in: bool
 
 
@@ -123,9 +131,10 @@ class MetricsEcts(StudyLifeModel):
 
 
 class MetricsSummary(StudyLifeModel):
-    """GET /api/metrics/summary?program=0 - program=0 resolves the built-in study
-    program unconditionally, any other value/absence resolves the account's currently
-    active one (MetricsController.ResolveProgrammeAsync). Only the fields the TUI
+    """GET /api/metrics/summary - resolves the account's active study program, or the
+    one given with ?program=<id> (MetricsController.ResolveProgrammeAsync). Since server
+    5.0.0 program=0 no longer selects a built-in program; it resolves to no programme at
+    all (empty summary), so do not send it. Only the fields the TUI
     actually shows are modeled here - the real DTO also carries WeekQuota/MonthQuota/
     AverageGrade/Forecast/MonthComparison/NeglectedCourse/LastCompletedWeek, all
     ignored by pydantic's default extra="ignore" behavior."""

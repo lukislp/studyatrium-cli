@@ -332,3 +332,45 @@ def test_version_reads_the_studyatrium_cli_distribution(monkeypatch) -> None:
     assert result.exit_code == 0
     assert requested == ["studyatrium-cli"]
     assert "9.9.9" in result.output
+
+
+def _creds() -> Credentials:
+    return Credentials(instance_url=BASE_URL, client_id="studylife-cli", api_key="k")
+
+
+@respx.mock
+def test_courses_list_marks_archived_courses_in_the_table(monkeypatch) -> None:
+    monkeypatch.setattr(cli, "load_credentials", _creds)
+    respx.get(f"{BASE_URL}/api/courses").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {"id": 100001, "name": "Old course", "archivedAt": "2026-12-01T10:00:00"},
+                {"id": 2, "name": "Current course", "archivedAt": None},
+            ],
+        )
+    )
+
+    result = runner.invoke(cli.app, ["courses", "list"])
+
+    assert result.exit_code == 0, result.output
+    lines = {line for line in result.output.splitlines() if "course" in line.lower()}
+    old = next(line for line in lines if "Old course" in line)
+    current = next(line for line in lines if "Current course" in line)
+    assert "archived" in old
+    assert "archived" not in current
+
+
+@respx.mock
+def test_courses_list_json_keeps_archived_at(monkeypatch) -> None:
+    monkeypatch.setattr(cli, "load_credentials", _creds)
+    respx.get(f"{BASE_URL}/api/courses").mock(
+        return_value=httpx.Response(
+            200, json=[{"id": 100001, "name": "Old", "archivedAt": "2026-12-01T10:00:00"}]
+        )
+    )
+
+    result = runner.invoke(cli.app, ["--json", "courses", "list"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)[0]["archived_at"].startswith("2026-12-01")

@@ -201,3 +201,23 @@ def test_get_metrics_summary_403_when_scope_not_granted(client: StudyLifeClient)
     with pytest.raises(ApiError) as exc_info:
         client.get_metrics_summary()
     assert exc_info.value.status_code == 403
+
+
+@respx.mock
+def test_study_programs_parse_with_numeric_ids_and_tolerate_the_legacy_flag(
+    client: StudyLifeClient,
+) -> None:
+    respx.get(f"{BASE_URL}/api/studyprograms").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {"id": 100001, "name": "Applied AI", "isBuiltIn": False, "isCompleted": False},
+                # A server before 5.0.0 still sent the built-in programme without an id.
+                {"id": None, "name": "Legacy", "isBuiltIn": True, "isCompleted": False},
+            ],
+        )
+    )
+
+    programs = client.list_study_programs()
+
+    assert [p.id for p in programs] == [100001, None]

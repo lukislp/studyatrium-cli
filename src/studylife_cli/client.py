@@ -160,8 +160,10 @@ class StudyLifeClient:
     def get_metrics_summary(self, program: int | None = None) -> MetricsSummary:
         """Requires the Metrics.GetSummary scope, added to ApiKeyScopes.PubliclyGrantable
         after this client was first written - an installation registered before that
-        raises ApiError(403) here, same as any other ungranted scope. program=0 asks
-        for the built-in study program specifically; omitted, the account's active one."""
+        raises ApiError(403) here, same as any other ungranted scope. program selects a
+        study program by id; omitted, the account's active one. (Before server 5.0.0 program=0
+        selected the built-in program; it now resolves to no programme, so omit the parameter
+        instead.)"""
         params: dict[str, object] = {} if program is None else {"program": program}
         response = self._request("GET", "/api/metrics/summary", params=params)
         return MetricsSummary.model_validate(response.json())
